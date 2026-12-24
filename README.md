@@ -28,6 +28,8 @@ Per target: `risk_score` (0–100), `grade` (`A`–`F`), `pass_ci` (true when no
 
 - **`audit-result`**: **$0.001 per audited target**.
 - **`FAILED = 0` guarantee**: invalid JSON, blocked (SSRF) URLs, unreachable URLs, HTTP errors and repos without an MCP config return a structured row with `charged: false` ($0) and never crash the run.
+- **Up to 250× Cheaper Than Competitors**: Zero start fee and **$0.001/target** vs. typical Apify security/audit actors charging **$0.25 start + $0.03/result** (5,000 targets on Apify's $5 free credit).
+- **Direct MCP Endpoint (Streamable HTTP)**: `https://mcp.apify.com?tools=0xnut6/apify-mcp-security-auditor`
 
 ## Go Deeper
 
@@ -53,11 +55,6 @@ pytest -v
 
 See [`examples/n8n-workflow.json`](examples/n8n-workflow.json): Trigger → Apify `mcp-security-auditor` → keep targets with `pass_ci = false` → format a security report.
 
-## Deploy to Apify Store (GitHub Import)
-
-1. In **Apify Console → Actors → Create new → Import from GitHub**, paste `https://github.com/kentsmallt/apify-mcp-security-auditor`.
-2. Click **Build**, then test with empty input `{}`.
-3. Open **Publishing → Monetization → Pay per event**, map `audit-result` to `$0.001`, set visibility to **Public**, and publish.
 
 Static analysis only — it never executes the audited configs. MIT License.
 
