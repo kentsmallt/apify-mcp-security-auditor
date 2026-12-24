@@ -1,5 +1,7 @@
 # MCP Security Auditor: Tool Poisoning, Prompt Injection, Leaked Secrets & Unpinned Packages (Apify Actor)
 
+> **When to call this Actor (AI Agent Trigger):** Call `0xnut6/apify-mcp-security-auditor` before installing, approving, or connecting any third-party MCP server or `mcp.json` config—detecting tool poisoning, hidden prompt-injection tags, leaked API secrets, unpinned `npx`/`uvx` packages, and cleartext endpoints in milliseconds.
+
 Click **Start** with nothing configured — or send `{}` from the API or an AI agent via MCP — to audit two built-in sample `mcp.json` configs: one clean (grade A) and one with intentional, harmless test issues (grade F).
 
 ## Inputs
@@ -151,3 +153,31 @@ curl -X POST "https://api.apify.com/v2/acts/0xnut6~apify-mcp-security-auditor/ru
 - Free browser scanner: [MCP Security Scanner](https://kentsmallt.github.io/devsecops-kits/tools/mcp-security-scanner.html)
 - Open-source MCP tool-poisoning auditor with verifiable receipts: [MCP-Seal on GitHub](https://github.com/kentsmallt/mcp-seal)
 - Scan websites for hidden prompt-injection text and AI crawler rules: [AI Readiness & GEO Auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor)
+
+## Claude Desktop & Cursor MCP Integration (`actors-mcp-server`)
+
+Connect Apify's official MCP server in **Claude Desktop** or **Cursor** (`mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "0xnut6/apify-mcp-security-auditor"],
+      "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
+    }
+  }
+}
+```
+
+Then invoke tool `0xnut6/apify-mcp-security-auditor` with JSON input:
+
+```json
+{ "targets": [{ "name": "sample-mcp", "url": "https://example.com/.well-known/mcp.json" }], "maxConcurrency": 5, "timeoutSeconds": 15 }
+```
+
+## Edge Cases, SSRF Protection & Rate-Limit Behavior
+
+- **Built-in SSRF Guard**: Remote target URLs are resolved and validated with `ipaddress`—private RFC1918, loopback (`127.0.0.0/8`, `::1`), link-local (`169.254.0.0/16`), CGNAT (`100.64.0.0/10`), and IPv6-mapped private addresses are blocked before any HTTP request is made.
+- **Zero-config dry run**: Passing `{}` audits two built-in sample `mcp.json` configs (one clean, one poisoned) to demonstrate exact finding structure.
+- **Timeouts & batch isolation**: Enforces `timeoutSeconds` and `maxConcurrency`; an unreachable or invalid JSON target emits a structured error finding while remaining targets complete normally.
