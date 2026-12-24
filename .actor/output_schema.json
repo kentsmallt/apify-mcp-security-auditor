@@ -1,0 +1,15 @@
+{
+  "$schema": "https://apify.com/schemas/v1/output.json",
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of the MCP Security Auditor",
+  "description": "One security report per audited MCP target, stored in the default dataset.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "MCP security audit results",
+      "description": "Per-target security reports: risk score (0-100), grade, CI pass flag, severity counts, findings (tool poisoning, prompt injection, leaked secrets, unpinned packages) and remediation steps.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
