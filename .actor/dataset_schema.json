@@ -1,0 +1,149 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string"
+      },
+      "targetType": {
+        "type": "string"
+      },
+      "source": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "charged": {
+        "type": "boolean"
+      },
+      "servers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "serverCount": {
+        "type": "integer"
+      },
+      "risk_score": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "grade": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pass_ci": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "findingCount": {
+        "type": "integer"
+      },
+      "severityCounts": {
+        "type": "object"
+      },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "remediation": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "auditedAt": {
+        "type": "string"
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "MCP Security Audit Overview",
+      "transformation": {
+        "fields": [
+          "target",
+          "targetType",
+          "status",
+          "grade",
+          "risk_score",
+          "pass_ci",
+          "findingCount",
+          "serverCount",
+          "charged",
+          "remediation",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "target": {
+            "label": "Target",
+            "format": "text"
+          },
+          "targetType": {
+            "label": "Type",
+            "format": "text"
+          },
+          "status": {
+            "label": "Status",
+            "format": "text"
+          },
+          "grade": {
+            "label": "Grade",
+            "format": "text"
+          },
+          "risk_score": {
+            "label": "Risk (0-100)",
+            "format": "number"
+          },
+          "pass_ci": {
+            "label": "Pass CI",
+            "format": "boolean"
+          },
+          "findingCount": {
+            "label": "Findings",
+            "format": "number"
+          },
+          "serverCount": {
+            "label": "Servers",
+            "format": "number"
+          },
+          "charged": {
+            "label": "Charged",
+            "format": "boolean"
+          },
+          "remediation": {
+            "label": "Remediation",
+            "format": "array"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "mcp-security-auditor",
+  "title": "MCP Security Auditor: Tool Poisoning, Prompt Injection, Leaked Secrets & Unpinned Packages",
+  "description": "Statically audit MCP server configs (mcp.json snippets, public GitHub repos, public .well-known/mcp.json URLs) for tool poisoning / hidden prompt injection, invisible Unicode, unpinned npx/uvx packages, hardcoded API keys (redacted), overly broad filesystem/shell scopes and plaintext HTTP transports. Severity-graded findings, 0-100 risk score, A-F grade, CI pass flag. SSRF-protected, zero-browser, 256MB, Pay-Per-Event.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024
+}

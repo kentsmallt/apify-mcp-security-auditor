@@ -1,0 +1,224 @@
+{
+  "name": "MCP Config Security Gate (Apify MCP Security Auditor)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n1. Create a **Header Auth** credential: Name `Authorization`, Value `Bearer <YOUR_APIFY_TOKEN>` and attach it to the Apify HTTP node.\n2. Replace `kentsmallt~mcp-security-auditor` with your Actor ID if different.\nActor: https://github.com/kentsmallt/apify-mcp-security-auditor (PPE `audit-result`).",
+        "height": 320,
+        "width": 420
+      },
+      "id": "a0",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kentsmallt~mcp-security-auditor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"targets\": {{ JSON.stringify($json.targets || [\"modelcontextprotocol/servers\"]) }}\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a2",
+      "name": "Run Apify mcp-security-auditor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.pass_ci }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fail"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Passed CI"
+        }
+      },
+      "id": "a3",
+      "name": "Failed CI?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "target",
+              "name": "target",
+              "value": "={{ $json.target }}",
+              "type": "string"
+            },
+            {
+              "id": "grade",
+              "name": "grade",
+              "value": "={{ $json.grade }}",
+              "type": "string"
+            },
+            {
+              "id": "risk",
+              "name": "risk",
+              "value": "={{ $json.risk_score }}",
+              "type": "string"
+            },
+            {
+              "id": "report",
+              "name": "report",
+              "value": "=MCP security audit for {{ $json.target }}: grade {{ $json.grade }}, risk {{ $json.risk_score }}/100.\nFixes:\n{{ ($json.remediation || []).map(x => '- ' + x).join('\\n') }}\n\nHardening kit: https://nutty230.gumroad.com/l/mcp-guard-kit?utm_source=n8n&utm_medium=workflow&utm_campaign=mcp_security_auditor",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0",
+      "name": "Format Security Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "target",
+              "name": "target",
+              "value": "={{ $json.target }}",
+              "type": "string"
+            },
+            {
+              "id": "grade",
+              "name": "grade",
+              "value": "={{ $json.grade }}",
+              "type": "string"
+            },
+            {
+              "id": "risk",
+              "name": "risk",
+              "value": "={{ $json.risk_score }}",
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1",
+      "name": "Passed CI",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify mcp-security-auditor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify mcp-security-auditor": {
+      "main": [
+        [
+          {
+            "node": "Failed CI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed CI?": {
+      "main": [
+        [
+          {
+            "node": "Format Security Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Passed CI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
