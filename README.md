@@ -1,4 +1,4 @@
-# MCP Config Security & Prompt-Injection Auditor (mcp.json)
+# AI Agent & MCP Security Scanner — mcp.json & Prompt-Injection Auditor ($1 / 1K)
 
 Continuously audit `mcp.json`, `claude_desktop_config.json`, `server.json`, and GitHub MCP repositories for **tool poisoning, hardcoded API keys, unpinned `npx -y` supply-chain risks, overly broad filesystem roots, and plaintext HTTP SSE endpoints** at **$0.001 per target ($1.00 per 1,000 audits)** — with **$0.00 charged on invalid JSON or unreachable repos**.
 
@@ -14,7 +14,7 @@ Replace $99–$250/month enterprise AI-security scanners for CI/CD and AppSec te
   ```
 - **Apify Store Page:** [apify.com/0xnut6/apify-mcp-security-auditor](https://apify.com/0xnut6/apify-mcp-security-auditor)
 - **Pay-Per-Event Pricing:** **$0.0010 / `audit-result` ($1.00 / 1,000 targets)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
-- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`03-mcp-security-auditor.json`).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`05-mcp-security-auditor-n8n.json`).
 - **Quick JSON Input Example:**
   ```json
   {
@@ -183,9 +183,15 @@ Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard K
 
 ---
 
+## Need an Automated n8n Security Gate Wired Up in 24 Hours?
+
+Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n Workflow Fix or 2-App Automation Setup (24h) · **$99** 1,000-Lead Email Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Fixed price, pay only after scope confirmation.
+
+---
+
 ## Built by Kent (@0xnut6) — Official Links & Trust Verification
 
-- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) · [Fixed-Price Services ($79/$99/$149)](https://marginlumen.com/services/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
 - **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
 - **Related One-Time Pro Kits on Gumroad:** [MCP Guard Kit ($19/$39)](https://nutty230.gumroad.com/l/mcp-guard-kit) · [AI DevSecOps Pro Bundle ($79)](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
 - **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
