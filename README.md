@@ -183,9 +183,9 @@ Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard K
 
 ---
 
-## Need an Automated n8n Security Gate Wired Up in 24 Hours?
+## Need Done-For-You 24h Delivery?
 
-Book **[MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**: **$79** n8n Workflow Fix or 2-App Automation Setup (24h) · **$99** 1,000-Lead Email Hygiene Audit (24h) · **$149** Shopify True Net Margin + 3-Competitor Pricing Snapshot (48h). Fixed price, pay only after scope confirmation.
+Need an automated n8n security gate or full AI-readiness audit wired up fast? Book **[$79 n8n Workflow Fix / 2-App Automation Setup (24h)](https://marginlumen.com/services/#n8n)** · **[$149 AEO / GEO AI-Search & Technical Audit (24h)](https://marginlumen.com/services/#aeo-geo)** · **[All MarginLumen Fixed-Price Services](https://marginlumen.com/services/)**. 100% money-back SLA if we miss the delivery window.
 
 ---
 
