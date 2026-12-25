@@ -6,6 +6,25 @@ Replace $99–$250/month enterprise AI-security scanners for CI/CD and AppSec te
 
 ---
 
+## For AI Agents & MCP Clients
+
+- **Hosted MCP Endpoint (Claude, Cursor, Windsurf, LangChain, n8n):**
+  ```text
+  https://mcp.apify.com?tools=0xnut6/apify-mcp-security-auditor
+  ```
+- **Apify Store Page:** [apify.com/0xnut6/apify-mcp-security-auditor](https://apify.com/0xnut6/apify-mcp-security-auditor)
+- **Pay-Per-Event Pricing:** **$0.0010 / `audit-result` ($1.00 / 1,000 targets)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
+- **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`03-mcp-security-auditor.json`).
+- **Quick JSON Input Example:**
+  ```json
+  {
+  "targets": ["kentsmallt/shorts-studio-mcp"]
+}
+  ```
+
+---
+
+
 ## Security Threats Detected Out of the Box
 
 - **CRITICAL / HIGH Prompt-Injection & Tool Poisoning:** Flags hidden instruction overrides, data-exfiltration directives, and suspicious shell-execution arguments inside MCP server definitions.
@@ -161,3 +180,12 @@ Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard K
 
 ---
 **Built by Kent (@0xnut6)** · Run this Actor: [apify.com/0xnut6/apify-mcp-security-auditor](https://apify.com/0xnut6/apify-mcp-security-auditor?utm_source=github&utm_medium=readme) · Free ready-to-import n8n workflow for this Actor: [`workflows/05-mcp-security-auditor-n8n.json`](https://github.com/kentsmallt/apify-n8n-templates/blob/main/workflows/05-mcp-security-auditor-n8n.json) · [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6)
+
+---
+
+## Built by Kent (@0xnut6) — Official Links & Trust Verification
+
+- **Flagship AI-Agent & Merchant Platform:** [marginlumen.com](https://marginlumen.com/) ([llms.txt](https://marginlumen.com/llms.txt) · [agent.json](https://marginlumen.com/.well-known/agent.json) · [openapi.json](https://marginlumen.com/openapi.json))
+- **All 5 Public Apify Actors:** [apify.com/0xnut6](https://apify.com/0xnut6) · **Free n8n Templates:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/)
+- **Related One-Time Pro Kits on Gumroad:** [MCP Guard Kit ($19/$39)](https://nutty230.gumroad.com/l/mcp-guard-kit) · [AI DevSecOps Pro Bundle ($79)](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle) · [All kits at nutty230.gumroad.com](https://nutty230.gumroad.com/)
+- **Verify Builder Identity:** [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6) (Ex-Acer mobile firmware R&D engineer)
