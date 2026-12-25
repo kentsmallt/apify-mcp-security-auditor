@@ -157,4 +157,7 @@ Pair this Actor with the rest of our Pay-Per-Event data & security stack (all 25
 | [Website Tech Stack & Contact Extractor](https://apify.com/0xnut6/apify-website-tech-contact-extractor) | **$1.00 / 1,000** | 21+ tech fingerprints, commercial links, socials & public contact emails |
 | [AI Search & GEO Readiness Auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor) | **$0.50 / 1,000** | 0-100 AI-readiness score, llms.txt, AI bot rules & prompt-injection flags |
 
-Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard Kit](https://nutty230.gumroad.com/l/mcp-guard-kit) and [AI DevSecOps Pro Bundle](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle) at [nutty230.gumroad.com](https://nutty230.gumroad.com/).
+Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard Kit](https://nutty230.gumroad.com/l/mcp-guard-kit?utm_source=github&utm_medium=readme) and [AI DevSecOps Pro Bundle](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle?utm_source=github&utm_medium=readme) at [nutty230.gumroad.com](https://nutty230.gumroad.com/?utm_source=github&utm_medium=readme).
+
+---
+**Built by Kent (@0xnut6)** · Run this Actor: [apify.com/0xnut6/apify-mcp-security-auditor](https://apify.com/0xnut6/apify-mcp-security-auditor?utm_source=github&utm_medium=readme) · Free ready-to-import n8n workflow for this Actor: [`workflows/05-mcp-security-auditor-n8n.json`](https://github.com/kentsmallt/apify-n8n-templates/blob/main/workflows/05-mcp-security-auditor-n8n.json) · [GitHub `kentsmallt`](https://github.com/kentsmallt) · [X `@0xnut6`](https://x.com/0xnut6)
