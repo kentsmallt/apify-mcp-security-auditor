@@ -1,8 +1,8 @@
-# AI Agent & MCP Security Scanner — mcp.json & Prompt-Injection Auditor ($1 / 1K)
+# MCP Security Auditor: 30 Rules for Tool Poisoning, Stripe Jan 11 & SSRF
 
-Continuously audit `mcp.json`, `claude_desktop_config.json`, `server.json`, and GitHub MCP repositories for **tool poisoning, hardcoded API keys, unpinned `npx -y` supply-chain risks, overly broad filesystem roots, and plaintext HTTP SSE endpoints** at **$0.001 per target ($1.00 per 1,000 audits)** — with **$0.00 charged on invalid JSON or unreachable repos**.
+Continuously audit `mcp.json`, `claude_desktop_config.json`, `server.json`, and GitHub MCP repositories for **tool poisoning, hardcoded API keys, unpinned `npx -y` supply-chain risks, overly broad filesystem roots, and plaintext HTTP SSE endpoints** at **$0.004 per target ($4.00 per 1,000 audits)** — with **$0.00 charged on invalid JSON or unreachable repos**.
 
-Replace $99–$250/month enterprise AI-security scanners for CI/CD and AppSec teams with deterministic static analysis that costs up to **250× less** and returns CI-ready `pass_ci`, `risk_score`, and severity-graded remediation.
+Replace $99–$250/month enterprise AI-security scanners for CI/CD and AppSec teams with deterministic static analysis that costs roughly **25–62× less** per 1,000 audits and returns CI-ready `pass_ci`, `risk_score`, and severity-graded remediation.
 
 ---
 
@@ -13,13 +13,19 @@ Replace $99–$250/month enterprise AI-security scanners for CI/CD and AppSec te
   https://mcp.apify.com?tools=0xnut6/apify-mcp-security-auditor
   ```
 - **Apify Store Page:** [apify.com/0xnut6/apify-mcp-security-auditor](https://apify.com/0xnut6/apify-mcp-security-auditor)
-- **Pay-Per-Event Pricing:** **$0.0010 / `audit-result` ($1.00 / 1,000 targets)** (Apify's $5/mo free tier covers 5,000–10,000 calls at $0 out of pocket; $0 charged on failed inputs).
+- **Pay-Per-Event Pricing:** **$0.0040 / `audit-result` ($4.00 / 1,000 targets)** (Apify's $5/mo free tier covers about 1,250 completed audits at $0 out of pocket; $0 charged on failed inputs).
 - **1-Click Free n8n Workflow Template:** [kentsmallt.github.io/apify-n8n-templates](https://kentsmallt.github.io/apify-n8n-templates/) (`05-mcp-security-auditor-n8n.json`).
 - **Quick JSON Input Example:**
   ```json
   {
-  "targets": ["kentsmallt/shorts-studio-mcp"]
-}
+    "targets": ["kentsmallt/shorts-studio-mcp"]
+  }
+  ```
+- **API (curl) — synchronous run, dataset items returned in the response:**
+  ```bash
+  curl -s -X POST "https://api.apify.com/v2/acts/0xnut6~apify-mcp-security-auditor/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"targets": ["kentsmallt/shorts-studio-mcp"]}'
   ```
 
 ---
@@ -118,9 +124,9 @@ https://raw.githubusercontent.com/kentsmallt/shorts-studio-mcp/main/server.json,
 
 | Solution | Pricing Model | Cost per 1,000 Audits | Monthly Minimum | Notes |
 | :--- | :--- | ---: | ---: | :--- |
-| **This Actor (Apify Free Tier)** | Pay-Per-Event (`audit-result`) | **$1.00** | **$0 / mo** | $5 free monthly credit covers **5,000 CI audits/mo** |
-| **This Actor (Bronze / Silver / Gold)** | Tiered Pay-Per-Event | **$0.90 / $0.80 / $0.70** | **$0 / mo** | Automatic volume discount on paid Apify plans |
-| Enterprise AI AppSec SaaS | Per-seat / per-repo SaaS | **$99.00 – $250.00** | **$99 – $250 / mo** | Up to **250× higher** entry floor for small teams |
+| **This Actor (Apify Free Tier)** | Pay-Per-Event (`audit-result`) | **$4.00** | **$0 / mo** | $5 free monthly credit covers about **1,250 CI audits/mo** |
+| **This Actor (paid Apify plans)** | Tiered Pay-Per-Event | See the Actor pricing tab | **$0 / mo** | Plan-tier rates are shown on the Actor pricing tab |
+| Enterprise AI AppSec SaaS | Per-seat / per-repo SaaS | **$99.00 – $250.00** | **$99 – $250 / mo** | About **25–62× higher** entry floor for small teams |
 | Manual Security Reviews | Senior AppSec engineer time | **$150+ / hr** | High | Slow PR bottleneck vs sub-second automated gating |
 
 ---
@@ -174,7 +180,7 @@ Pair this Actor with the rest of our Pay-Per-Event data & security stack (all 25
 | [Bulk Email MX, SPF & DMARC Verifier](https://apify.com/0xnut6/apify-email-mx-verifier) | **$0.50 / 1,000** | DNS-layer syntax, MX, SPF/DMARC, disposable & typo verification |
 | [Shopify Store Pricing & App Stack Intel](https://apify.com/0xnut6/apify-shopify-store-intel) | **$1.00 / 1,000** | Catalog pricing stats, discount depth, stockout ratio & installed apps |
 | [Website Tech Stack & Contact Extractor](https://apify.com/0xnut6/apify-website-tech-contact-extractor) | **$1.00 / 1,000** | 21+ tech fingerprints, commercial links, socials & public contact emails |
-| [AI Search & GEO Readiness Auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor) | **$0.50 / 1,000** | 0-100 AI-readiness score, llms.txt, AI bot rules & prompt-injection flags |
+| [AI Search & GEO Readiness Auditor](https://apify.com/0xnut6/apify-ai-readiness-geo-auditor) | **$4.00 / 1,000** | 0-100 AI-readiness score, llms.txt, AI bot rules & prompt-injection flags |
 
 Need 100% offline CI/CD guardrails for private repos? Check out our [MCP Guard Kit](https://nutty230.gumroad.com/l/mcp-guard-kit?utm_source=github&utm_medium=readme) and [AI DevSecOps Pro Bundle](https://nutty230.gumroad.com/l/ai-devsecops-pro-bundle?utm_source=github&utm_medium=readme) at [nutty230.gumroad.com](https://nutty230.gumroad.com/?utm_source=github&utm_medium=readme).
 

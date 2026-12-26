@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "mcp-security-auditor",
-  "title": "MCP Security Auditor: Tool Poisoning, Prompt Injection, Leaked Secrets & Unpinned Packages",
-  "description": "Statically audit MCP server configs (mcp.json snippets, public GitHub repos, public .well-known/mcp.json URLs) for tool poisoning / hidden prompt injection, invisible Unicode, unpinned npx/uvx packages, hardcoded API keys (redacted), overly broad filesystem/shell scopes and plaintext HTTP transports. Severity-graded findings, 0-100 risk score, A-F grade, CI pass flag. SSRF-protected, zero-browser, 256MB, Pay-Per-Event.",
+  "title": "MCP Security Auditor: 30 Rules for Tool Poisoning, Stripe Jan 11 & SSRF",
+  "description": "30 MCP security rules for tool poisoning, Stripe Jan 11 keys & SSRF; returns risk_score, grade & pass_ci as an AppSec SaaS alternative, AI Agent/MCP ready. Statically audits mcp.json snippets, public GitHub repos and public .well-known/mcp.json URLs for hidden prompt injection, invisible Unicode, unpinned npx/uvx packages, hardcoded secrets (redacted), broad filesystem scopes and plaintext HTTP. SSRF-protected, zero-browser, 256MB, Pay-Per-Event.",
   "version": "1.0",
   "meta": {
     "templateId": "python-start"

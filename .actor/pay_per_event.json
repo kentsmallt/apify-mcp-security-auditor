@@ -2,6 +2,6 @@
   "audit-result": {
     "eventTitle": "Completed MCP Config Security Audit",
     "eventDescription": "Charged only when a target is fetched/parsed and produces a complete severity-graded security report. Invalid, blocked (SSRF), unreachable or non-JSON targets are $0.",
-    "eventPriceUsd": 0.001
+    "eventPriceUsd": 0.004
   }
 }

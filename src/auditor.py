@@ -250,6 +250,180 @@ def _check_injection(server: str | None, cfg: Any, out: list[dict[str, Any]]) ->
                                 ", ".join(tags[:10]), "Remove Unicode Tag characters."))
 
 
+# ---------- Stripe MCP: 11 January 2027 key-policy compliance ----------
+# Source: https://docs.stripe.com/mcp ("Update API key authentication before January 11, 2027"):
+# "Starting January 11, 2027, Stripe MCP will no longer accept full-access secret keys or
+# non-agent restricted API keys. Migrate to an agent API key or reconnect with OAuth before
+# that date." Unsupported keys get HTTP 401 + OAuth discovery challenge.
+# The local `@stripe/mcp` proxy is deprecated; its `--tools` flag was removed and tool
+# permissions are controlled by the key's permissions (stripe/ai, ai-packages-final cli.ts).
+STRIPE_DOC_URL = "https://docs.stripe.com/mcp"
+STRIPE_PACKAGE = re.compile(r"@stripe/(?:mcp|agent-toolkit)\b|\bmcp/stripe\b|\bstripe-agent-toolkit\b|\bstripe[-_]mcp\b|\bmcp[-_]stripe\b", re.I)
+STRIPE_HOST = re.compile(r"(?:^|//|\.)mcp\.stripe\.com\b", re.I)
+STRIPE_KEY = re.compile(r"\b((?:sk|rk)_(?:live|test)_)([0-9A-Za-z]*)")
+STRIPE_KEY_NAME = re.compile(r"stripe|api[_-]?key", re.I)
+STRIPE_TOOLS_ARG = re.compile(r"^--tools(?:=(.*))?$")
+STRIPE_KEY_ARG = re.compile(r"^--api-key(?:=(.*))?$")
+
+STRIPE_SAFE_CONFIG = (
+    'Safe config (hosted Stripe MCP, OAuth or agent API key): '
+    '{"mcpServers": {"stripe": {"url": "https://mcp.stripe.com", "headers": '
+    '{"Authorization": "Bearer ${STRIPE_AGENT_API_KEY}"}}}} '
+    "Use OAuth for interactive clients, or an agent API key (Dashboard 'Agent' badge) with only the "
+    "permissions the agent needs; for legacy local configs scope tools explicitly, e.g. "
+    "--tools=customers.read,invoices.read (never --tools=all)."
+)
+STRIPE_MIGRATE = (
+    "Before 11 January 2027 replace full-access secret keys (sk_live_/sk_test_) and non-agent restricted "
+    "keys with an agent API key (Dashboard 'Agent' badge) or OAuth, then expire the old key. " + STRIPE_SAFE_CONFIG
+)
+
+
+def _stripe_strings(cfg: dict[str, Any]) -> list[str]:
+    vals: list[str] = []
+    for k in ("command", "url", "serverUrl", "httpUrl"):
+        if isinstance(cfg.get(k), str):
+            vals.append(cfg[k])
+    args = cfg.get("args")
+    if isinstance(args, list):
+        vals.extend(str(a) for a in args)
+    elif isinstance(args, str):
+        vals.append(args)
+    return vals
+
+
+def is_stripe_server(name: str, cfg: dict[str, Any]) -> bool:
+    if "stripe" in str(name).lower():
+        return True
+    for v in _stripe_strings(cfg):
+        if STRIPE_PACKAGE.search(v) or STRIPE_HOST.search(v):
+            return True
+    return False
+
+
+def _stripe_args(cfg: dict[str, Any]) -> list[str]:
+    args = cfg.get("args") or []
+    if isinstance(args, str):
+        args = args.split()
+    out = [str(a) for a in args] if isinstance(args, list) else []
+    # Also split combined command strings such as "npx -y @stripe/mcp --tools=all".
+    if isinstance(cfg.get("command"), str) and " " in cfg["command"]:
+        out.extend(cfg["command"].split()[1:])
+    return out
+
+
+def _stripe_tools_scope(args: list[str]) -> tuple[bool, str | None]:
+    """Return (flag_present, value). value None when flag absent or valueless."""
+    for i, a in enumerate(args):
+        m = STRIPE_TOOLS_ARG.match(a)
+        if m:
+            if m.group(1) is not None:
+                return True, m.group(1)
+            nxt = args[i + 1] if i + 1 < len(args) else None
+            return True, (nxt if nxt and not nxt.startswith("-") else None)
+    return False, None
+
+
+def _stripe_key_candidates(cfg: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Yield (location_suffix, key_name, value) for places a Stripe key can be configured."""
+    found: list[tuple[str, str, str]] = []
+    args = _stripe_args(cfg)
+    for i, a in enumerate(args):
+        m = STRIPE_KEY_ARG.match(a)
+        if m:
+            val = m.group(1) if m.group(1) is not None else (args[i + 1] if i + 1 < len(args) else "")
+            found.append(("args.--api-key", "--api-key", val or ""))
+        elif STRIPE_KEY.search(a) and not m:
+            found.append(("args", "arg", a))
+    env = cfg.get("env")
+    if isinstance(env, dict):
+        for k, v in env.items():
+            found.append((f"env.{k}", str(k), str(v)))
+    headers = cfg.get("headers")
+    if isinstance(headers, dict):
+        for k, v in headers.items():
+            if str(k).lower() in ("authorization", "x-api-key", "api-key"):
+                found.append((f"headers.{k}", str(k), str(v)))
+    return found
+
+
+def _stripe_prefix(value: str) -> str | None:
+    m = STRIPE_KEY.search(value or "")
+    return m.group(1) if m else None
+
+
+def _check_stripe_jan11(server: str, cfg: dict[str, Any], out: list[dict[str, Any]]) -> None:
+    if not is_stripe_server(server, cfg):
+        return
+    base = f"mcpServers.{server}"
+    args = _stripe_args(cfg)
+    strings = " ".join(_stripe_strings(cfg))
+    local_pkg = bool(STRIPE_PACKAGE.search(strings))
+    url = next((cfg[k] for k in ("url", "serverUrl", "httpUrl") if isinstance(cfg.get(k), str)), "")
+    hosted = bool(STRIPE_HOST.search(url)) and not local_pkg
+
+    tools_present, tools_value = _stripe_tools_scope(args)
+    tv = (tools_value or "").strip().strip('"\'')
+    scoped = tools_present and bool(tv) and tv.lower() not in ("all", "*") and "*" not in tv
+
+    candidates = _stripe_key_candidates(cfg)
+    prefixes = [(loc, name, val, _stripe_prefix(val)) for loc, name, val in candidates]
+    has_rk = any(p and p.startswith("rk_") for *_, p in prefixes)
+
+    # 1) Full-access secret keys -> CRITICAL, non-compliant from 11 Jan 2027.
+    full_key_locs: set[str] = set()
+    for loc, name, val, prefix in prefixes:
+        if prefix and prefix.startswith("sk_"):
+            full_key_locs.add(loc)
+            literal = bool(STRIPE_KEY.search(val)) and len(STRIPE_KEY.search(val).group(2)) >= 8
+            out.append(_finding(
+                "STRIPE-JAN11-FULL-KEY", "CRITICAL", server, f"{base}.{loc}",
+                "Stripe MCP is configured with a full-access secret key (sk_*). From 11 January 2027 Stripe MCP "
+                "rejects full-access secret keys (HTTP 401); full-access keys also grant the agent every permission.",
+                f"{prefix}***" + (" (literal key, redacted)" if literal else ""),
+                STRIPE_MIGRATE))
+
+    # 3) Tool scoping.
+    if tools_present and not scoped:
+        out.append(_finding(
+            "STRIPE-JAN11-UNSCOPED-TOOLS", "HIGH", server, f"{base}.args",
+            f"Stripe MCP tool scope is wildcard/empty (--tools={tv or '<empty>'}): every Stripe tool is exposed to the agent.",
+            f"--tools={tv}" if tv else "--tools (no value)",
+            "Scope tools to an explicit allowlist, e.g. --tools=customers.read,invoices.read, and use an agent API key or OAuth."))
+    elif not tools_present and local_pkg and not hosted:
+        out.append(_finding(
+            "STRIPE-JAN11-UNSCOPED-TOOLS", "MEDIUM", server, f"{base}.args",
+            "Local Stripe MCP package launched without --tools= allowlist. The deprecated @stripe/mcp proxy removed "
+            "--tools and derives permissions from the key, so an unrestricted key exposes every tool.",
+            "no --tools= argument",
+            "Prefer the hosted https://mcp.stripe.com with OAuth or an agent API key limited to needed permissions; "
+            "for legacy configs add an explicit allowlist, e.g. --tools=customers.read,invoices.read."))
+
+    # 4) STRIPE_SECRET_KEY / key placeholders without restricted/agent guidance or scoped allowlist.
+    if not has_rk and not scoped:
+        for loc, name, val, prefix in prefixes:
+            if loc in full_key_locs or (prefix and prefix.startswith("sk_")):
+                continue
+            if prefix and prefix.startswith("rk_"):
+                continue
+            name_hit = name.upper() == "STRIPE_SECRET_KEY" or "STRIPE_SECRET_KEY" in val.upper()
+            if name_hit:
+                out.append(_finding(
+                    "STRIPE-JAN11-SECRET-KEY-REF", "MEDIUM", server, f"{base}.{loc}",
+                    "Stripe MCP references STRIPE_SECRET_KEY without agent/restricted-key (rk_) guidance or a scoped "
+                    "tool allowlist; copied setup guides commonly fill this with a full-access sk_ key.",
+                    "STRIPE_SECRET_KEY" + (" (placeholder)" if PLACEHOLDER.match(val.strip()) or not val.strip() else " (value redacted)"),
+                    "Store an agent API key instead (e.g. STRIPE_AGENT_API_KEY) or use OAuth. " + STRIPE_SAFE_CONFIG))
+
+    # 5) Deprecated local proxy.
+    if local_pkg:
+        out.append(_finding(
+            "STRIPE-LOCAL-MCP-DEPRECATED", "LOW", server, f"{base}",
+            "The local @stripe/mcp proxy is deprecated by Stripe and receives no further updates, including security fixes.",
+            next((v for v in _stripe_strings(cfg) if STRIPE_PACKAGE.search(v)), "stripe local package")[:120],
+            "Connect the client directly to https://mcp.stripe.com using native MCP support (OAuth or agent API key)."))
+
+
 def extract_servers(doc: Any) -> dict[str, Any] | None:
     if not isinstance(doc, dict):
         return None
@@ -287,8 +461,19 @@ def audit_config(doc: Any) -> dict[str, Any]:
             _check_remote(name, cfg, findings)
             _check_secrets(name, cfg, findings)
             _check_injection(name, cfg, findings)
+            _check_stripe_jan11(name, cfg, findings)
         if isinstance(doc, dict) and "tools" in doc:
             _check_injection(None, doc["tools"], findings)
+
+    # Never echo full credentials: other rules (e.g. UNPINNED_PACKAGE) copy raw args into evidence.
+    for f in findings:
+        for field in ("evidence", "message", "remediation"):
+            text = f.get(field)
+            if isinstance(text, str):
+                for _, pat in SECRET_PATTERNS:
+                    text = re.sub(pat, lambda m: redact(m.group(0)), text)
+                text = re.sub(r"\b((?:sk|rk)_(?:live|test)_)[0-9A-Za-z]{8,}", r"\1***", text)
+                f[field] = text
 
     seen = set()
     uniq = []

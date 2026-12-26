@@ -1,5 +1,7 @@
 import asyncio
 import json
+import sys
+import types
 from pathlib import Path
 
 import httpx
@@ -208,9 +210,135 @@ def test_inline_dict_target():
 
 def test_input_schema_zero_config():
     schema = json.loads((ROOT / ".actor" / "input_schema.json").read_text())
-    assert schema["required"] == []
+    # Round-4 intentionally marked "targets" required; it still ships prefill + default samples.
+    assert schema["required"] == ["targets"]
     for name, prop in schema["properties"].items():
         assert "prefill" in prop and "default" in prop, name
     assert schema["properties"]["targets"]["default"] == DEFAULT_TARGETS
     ppe = json.loads((ROOT / ".actor" / "pay_per_event.json").read_text())
-    assert ppe["audit-result"]["eventPriceUsd"] == 0.001
+    assert ppe["audit-result"]["eventPriceUsd"] == 0.004
+
+
+# ---------- dataset push regression (Console run RWpVXqx0ZrUAQh6Wi: 0 dataset items) ----------
+class _FakeLog:
+    def info(self, *a, **k): pass
+    def warning(self, *a, **k): pass
+    def debug(self, *a, **k): pass
+
+
+class _FakeActor:
+    """Minimal stand-in for apify.Actor recording default-dataset pushes and PPE charges."""
+
+    log = _FakeLog()
+
+    def __init__(self, actor_input, charge_limit_after=None):
+        self._input = actor_input
+        self.pushed = []
+        self.charges = []
+        self.entered = False
+        self._limit_after = charge_limit_after
+
+    async def __aenter__(self):
+        self.entered = True
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def get_input(self):
+        return self._input
+
+    async def push_data(self, item):
+        json.dumps(item)  # must be JSON-serialisable like the real dataset
+        self.pushed.append(item)
+
+    async def charge(self, event_name, count=1):
+        self.charges.append((event_name, count))
+        reached = self._limit_after is not None and len(self.charges) >= self._limit_after
+        return types.SimpleNamespace(event_charge_limit_reached=reached)
+
+
+def _install_fake_actor(monkeypatch, fake):
+    mod = types.ModuleType("apify")
+    mod.Actor = fake
+    monkeypatch.setitem(sys.modules, "apify", mod)
+
+
+def _prefilled_input():
+    schema = json.loads((ROOT / ".actor" / "input_schema.json").read_text())
+    return {name: prop["prefill"] for name, prop in schema["properties"].items()}
+
+
+def _assert_matches_dataset_schema(item):
+    ds = json.loads((ROOT / ".actor" / "dataset_schema.json").read_text())["fields"]["properties"]
+    for key in ds:
+        assert key in item, f"missing dataset field {key}"
+    assert isinstance(item["target"], str) and isinstance(item["status"], str)
+    assert isinstance(item["charged"], bool) and isinstance(item["findings"], list)
+
+
+def test_platform_entrypoint_pushes_prefilled_audits_to_default_dataset(monkeypatch, capsys):
+    """`python3 -m src` on Apify (no CLI args) must push every audit to the default dataset."""
+    from src import main as main_mod
+
+    fake = _FakeActor(_prefilled_input())
+    _install_fake_actor(monkeypatch, fake)
+    monkeypatch.setattr(sys, "argv", ["src"])
+    main_mod.main()
+
+    assert fake.entered, "Actor context was never entered (standalone fallback used on platform)"
+    assert len(fake.pushed) >= 2
+    for item in fake.pushed:
+        _assert_matches_dataset_schema(item)
+    grades = {(i["grade"], i["risk_score"]) for i in fake.pushed}
+    assert ("A", 3) in grades and ("F", 100) in grades
+    assert all(i["status"] == "ok" and i["charged"] is True for i in fake.pushed)
+    # PPE charging stays intact: one audit-result event per billable row.
+    assert fake.charges == [("audit-result", 1)] * len(fake.pushed)
+    assert capsys.readouterr().out == ""  # results go to the dataset, not only stdout/log
+
+
+def test_platform_run_uses_real_actor_input_not_defaults(monkeypatch):
+    from src import main as main_mod
+
+    custom = json.dumps({"mcpServers": {"only": {"command": "node", "args": ["s.js"]}}})
+    fake = _FakeActor({"targets": [custom]})
+    _install_fake_actor(monkeypatch, fake)
+    monkeypatch.setattr(sys, "argv", ["src"])
+    main_mod.main()
+    assert len(fake.pushed) == 1
+    assert fake.pushed[0]["servers"] == ["only"]
+
+
+def test_platform_run_pushes_all_rows_after_charge_limit(monkeypatch):
+    from src import main as main_mod
+
+    fake = _FakeActor(_prefilled_input(), charge_limit_after=1)
+    _install_fake_actor(monkeypatch, fake)
+    asyncio.run(main_mod.run_actor())
+    assert len(fake.pushed) == 2
+    assert len(fake.charges) == 1
+
+
+def test_platform_run_pushes_uncharged_error_rows(monkeypatch):
+    from src import main as main_mod
+
+    fake = _FakeActor({"targets": ["{not json", "nonsense"]})
+    _install_fake_actor(monkeypatch, fake)
+    asyncio.run(main_mod.run_actor())
+    assert len(fake.pushed) == 2
+    assert all(i["charged"] is False for i in fake.pushed)
+    assert fake.charges == []
+
+
+def test_local_cli_with_args_stays_standalone(monkeypatch, capsys):
+    from src import main as main_mod
+    from src.samples import SAMPLE_CLEAN
+
+    fake = _FakeActor(None)
+    _install_fake_actor(monkeypatch, fake)
+    monkeypatch.setattr(sys, "argv", ["src", SAMPLE_CLEAN])
+    main_mod.main()
+    out = json.loads(capsys.readouterr().out)
+    assert len(out) == 1 and out[0]["status"] == "ok"
+    assert fake.entered is False and fake.pushed == []
